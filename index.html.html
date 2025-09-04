@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Продуктовый помощник</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.1);
+        }
+        
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 18px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.3);
+        }
+        
+        .submit-btn:active {
+            transform: translateY(-1px);
+        }
+        
+        .submit-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+        
+        .loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+        
+        .result-section {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+            display: none;
+        }
+        
+        .result-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        
+        .result-content {
+            line-height: 1.7;
+            color: #555;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Продуктовый помощник</h1>
+            <p>Проверьте вашу гипотезу на уникальность</p>
+        </div>
+        
+        <form id="hypothesisForm">
+            <div class="form-group">
+                <label for="hypothesis">Формулировка гипотезы (в свободной форме)</label>
+                <textarea id="hypothesis" name="hypothesis" required></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="problem">Проблема</label>
+                <textarea id="problem" name="problem" placeholder="описание проблемы, главной боли клиента/бизнеса, которую ваша идея призвана решить" required></textarea>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="target-audience">Целевая аудитория</label>
+                    <textarea id="target-audience" name="targetAudience" placeholder="описание целевой аудитории, кто ваш конечный B2B-пользователь. Опишите его характеристики: отрасль, тип и размер компании, должность или роль, и любые другие важные особенности" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="category">Категория продукта</label>
+                    <select id="category" name="category">
+                        <option value="">Выберите категорию</option>
+                        <option value="vms">VMS</option>
+                        <option value="cms">CMS</option>
+                        <option value="video-analytics">Видеоаналитика</option>
+                        <option value="cloud">Cloud</option>
+                        <option value="dvr">Видеорегистраторы</option>
+                        <option value="cameras">Камеры</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="solution">Решение</label>
+                <textarea id="solution" name="solution" placeholder="описание продукта/идеи и то, как именно он/она будет решать указанную проблему" required></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="value">Ценность</label>
+                <textarea id="value" name="value" placeholder="объясните, какую конкретную пользу получит целевая аудитория от вашего решения. Почему это решение ценно именно для них (например, экономия времени или денег, рост эффективности, улучшение показателей бизнеса и т.д.)" required></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="competition">Конкуренция</label>
+                <textarea id="competition" name="competition" placeholder="перечислите существующие альтернативы или конкурирующие решения на рынке. Кратко отметьте, как ваша идея отличается от них или в чем превосходит существующие варианты." required></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="channels">Каналы</label>
+                <textarea id="channels" name="channels" placeholder="опишите, через какие каналы вы планируете продвигать и продавать продукт. Например: прямые продажи, партнерские программы, онлайн-маркетинг, участие в отраслевых мероприятиях и т.п." required></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="risks">Риски</label>
+                <textarea id="risks" name="risks" placeholder="укажите потенциальные риски, предположения и ограничения, связанные с реализацией идеи. Например: технические сложности, большие первоначальные инвестиции, длительный цикл продаж, необходимость в специфических знаниях или разрешениях, возможные возражения клиентов." required></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="comments">Комментарии</label>
+                <textarea id="comments" name="comments"></textarea>
+            </div>
+            
+            <button type="submit" class="submit-btn">
+                <div class="loading-spinner"></div>
+                <span class="btn-text">🔍 Проанализировать гипотезу</span>
+            </button>
+        </form>
+        
+        <div id="result" class="result-section">
+            <h3>📊 Результат анализа</h3>
+            <div class="result-content" id="result-content"></div>
+        </div>
+    </div>
+
+    <script>
+        // Обработка формы
+        document.getElementById('hypothesisForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.querySelector('.submit-btn');
+            const spinner = document.querySelector('.loading-spinner');
+            const btnText = document.querySelector('.btn-text');
+            const resultSection = document.getElementById('result');
+            const resultContent = document.getElementById('result-content');
+            
+            // Показать спиннер
+            submitBtn.disabled = true;
+            spinner.style.display = 'inline-block';
+            btnText.textContent = 'Анализирую...';
+            
+            // Собираем данные формы
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData.entries());
+            
+            try {
+                // Здесь должен быть вызов вашего n8n webhook
+                // Замените URL на ваш реальный webhook n8n
+                const response = await fetch('YOUR_N8N_WEBHOOK_URL', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    
+                    // Отображение результата
+                    resultContent.innerHTML = `
+                        <div style="margin-bottom: 20px;">
+                            <strong>Статус:</strong> ${result.status || 'Анализ завершен'}
+                        </div>
+                        <div style="margin-bottom: 20px;">
+                            <strong>Найденные похожие решения:</strong><br>
+                            ${result.similarSolutions ? result.similarSolutions.map(solution => 
+                                `<div style="margin: 10px 0; padding: 10px; background: white; border-radius: 8px;">
+                                    <strong>${solution.title}</strong><br>
+                                    <small>Источник: ${solution.source}</small><br>
+                                    ${solution.description}
+                                </div>`
+                            ).join('') : 'Похожие решения не найдены'}
+                        </div>
+                        <div style="margin-bottom: 20px;">
+                            <strong>Рекомендация:</strong><br>
+                            ${result.recommendation || 'Рекомендация будет сформирована после анализа'}
+                        </div>
+                        <div>
+                            <strong>Следующие шаги:</strong><br>
+                            ${result.nextSteps || 'Проконсультируйтесь с командой разработки'}
+                        </div>
+                    `;
+                    
+                    resultSection.style.display = 'block';
+                    resultSection.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    throw new Error('Ошибка при обращении к сервису');
+                }
+                
+            } catch (error) {
+                // Демо-результат для показа интерфейса
+                resultContent.innerHTML = `
+                    <div style="margin-bottom: 20px;">
+                        <strong>📋 Анализ гипотезы:</strong> "${data.hypothesis.substring(0, 100)}..."
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <strong>🔍 Поиск в Confluence:</strong><br>
+                        <div style="margin: 10px 0; padding: 10px; background: #e3f2fd; border-radius: 8px;">
+                            Найдено 2 похожих документа в пространстве PROD
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <strong>🎯 Поиск в Jira:</strong><br>
+                        <div style="margin: 10px 0; padding: 10px; background: #f3e5f5; border-radius: 8px;">
+                            Найдено 1 активных задача с похожим функционалом
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <strong>🤖 Рекомендация AI:</strong><br>
+                        <div style="padding: 15px; background: #e8f5e8; border-radius: 8px; border-left: 4px solid #4caf50;">
+                            Ваша гипотеза частично пересекается с существующим проектом PROJ-123. 
+                            Рекомендуется обсудить возможность расширения текущего функционала 
+                            вместо создания нового продукта.
+                        </div>
+                    </div>
+                    <div>
+                        <strong>📝 Следующие шаги:</strong>
+                        <ul style="margin-top: 10px; padding-left: 20px;">
+                            <li>Связаться с владельцем задачи PROJ-123</li>
+                            <li>Изучить техническое задание в Confluence</li>
+                            <li>Провести интервью с командой разработки</li>
+                        </ul>
+                    </div>
+                    <div style="margin-top: 15px; padding: 10px; background: #fff3e0; border-radius: 8px; font-size: 14px;">
+                        <strong>⚠️ Демо режим:</strong> Для работы с реальными данными настройте webhook в n8n
+                    </div>
+                `;
+                
+                resultSection.style.display = 'block';
+                resultSection.scrollIntoView({ behavior: 'smooth' });
+            }
+            
+            // Сброс состояния кнопки
+            setTimeout(() => {
+                submitBtn.disabled = false;
+                spinner.style.display = 'none';
+                btnText.textContent = '🔍 Проанализировать гипотезу';
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
